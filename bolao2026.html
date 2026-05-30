@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Bolão Copa do Mundo 2026</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f4;
+    --bg3: #edece9;
+    --bg-info: #e6f1fb;
+    --bg-success: #eaf3de;
+    --bg-warning: #faeeda;
+    --bg-danger: #fcebeb;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --text-info: #0c447c;
+    --text-success: #27500a;
+    --text-warning: #633806;
+    --text-danger: #791f1f;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg2: #2a2a27;
+      --bg3: #333330;
+      --bg-info: #042c53;
+      --bg-success: #173404;
+      --bg-warning: #412402;
+      --bg-danger: #501313;
+      --text: #f0ede8;
+      --text2: #b4b2a9;
+      --text3: #888780;
+      --text-info: #85b7eb;
+      --text-success: #97c459;
+      --text-warning: #ef9f27;
+      --text-danger: #f09595;
+      --border: rgba(255,255,255,0.12);
+      --border2: rgba(255,255,255,0.22);
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+  .container { max-width: 860px; margin: 0 auto; padding: 2rem 1rem; }
+  .header { margin-bottom: 1.5rem; }
+  .header h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .header p { font-size: 14px; color: var(--text2); }
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; }
+  .tabs { display: flex; gap: 0; margin-bottom: 1.5rem; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 4px; }
+  .tab { flex: 1; padding: 8px 12px; font-size: 14px; cursor: pointer; border: none; background: none; color: var(--text2); border-radius: var(--radius); transition: background .15s, color .15s; }
+  .tab.active { background: var(--bg2); color: var(--text); font-weight: 500; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Groups */
+  .groups-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+  .group-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 12px; }
+  .group-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .team-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
+  .team-flag { width: 24px; height: 18px; object-fit: cover; border-radius: 2px; flex-shrink: 0; }
+  .team-flag-emoji { font-size: 18px; width: 24px; flex-shrink: 0; }
+
+  /* Match cards */
+  .filter-wrap { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 12px; }
+  .f-btn { padding: 4px 10px; font-size: 12px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text2); cursor: pointer; }
+  .f-btn.active { background: var(--bg2); color: var(--text); font-weight: 500; }
+  .matches-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+  .match-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px 16px; }
+  .match-grp { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 12px; }
+  .match-row { display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center; gap: 8px; }
+  .team-col { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .team-col.left { align-items: flex-end; }
+  .team-col.right { align-items: flex-start; }
+  .t-flag-img { width: 36px; height: 27px; object-fit: cover; border-radius: 3px; border: 0.5px solid var(--border); }
+  .t-name { font-size: 11px; color: var(--text2); text-align: center; white-space: nowrap; max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
+  .ctrl-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .s-btn { width: 28px; height: 28px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg2); color: var(--text); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; user-select: none; transition: background .1s; }
+  .s-btn:hover { background: var(--bg3); }
+  .s-btn:active { transform: scale(.92); }
+  .s-num { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; color: var(--text3); background: var(--bg2); border-radius: var(--radius); border: 0.5px solid var(--border); }
+  .s-num.filled { background: var(--bg-info); color: var(--text-info); border-color: transparent; }
+  .sep-x { font-size: 15px; color: var(--text3); font-weight: 500; }
+
+  /* Scoring */
+  .scoring-box { background: var(--bg2); border-radius: var(--radius-lg); padding: 12px 14px; margin-bottom: 1.2rem; font-size: 13px; color: var(--text2); line-height: 1.8; }
+  .scoring-box strong { color: var(--text); font-weight: 600; }
+  .champion-row { margin-bottom: 1.5rem; }
+  .champion-row label { font-size: 15px; font-weight: 500; display: block; margin-bottom: 6px; }
+  .champion-row p { font-size: 13px; color: var(--text2); margin-bottom: 8px; }
+  .champion-input { padding: 9px 12px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg2); color: var(--text); font-size: 14px; width: 100%; max-width: 300px; outline: none; }
+  .champion-input:focus { border-color: #378add; }
+
+  /* Buttons */
+  .save-btn { margin-top: 1.5rem; padding: 10px 28px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font-size: 14px; cursor: pointer; font-weight: 500; transition: background .15s; }
+  .save-btn:hover { background: var(--bg2); }
+
+  /* Players */
+  .add-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .add-row input { flex: 1; padding: 9px 12px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg2); color: var(--text); font-size: 14px; outline: none; max-width: 320px; }
+  .add-row input:focus { border-color: #378add; }
+  .add-btn { padding: 9px 18px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); cursor: pointer; font-size: 14px; font-weight: 500; transition: background .15s; }
+  .add-btn:hover { background: var(--bg2); }
+  .players-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .p-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 12px; display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .pts-badge { font-size: 12px; font-weight: 500; color: var(--text-success); background: var(--bg-success); padding: 2px 8px; border-radius: 6px; display: inline-block; margin-top: 3px; }
+  .rm-btn { border: none; background: none; cursor: pointer; color: var(--text3); font-size: 18px; padding: 0; margin-left: auto; flex-shrink: 0; }
+  .rm-btn:hover { color: var(--text-danger); }
+
+  /* Ranking */
+  .rank-table { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .rank-head { display: flex; padding: 9px 14px; border-bottom: 0.5px solid var(--border); font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .05em; }
+  .rank-row { display: flex; align-items: center; padding: 11px 14px; border-bottom: 0.5px solid var(--border); font-size: 14px; }
+  .rank-row:last-child { border-bottom: none; }
+
+  h3 { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+  .notice { font-size: 12px; color: var(--text3); margin-top: 8px; }
+
+  /* Flags via flagcdn */
+  .flag-img { width: 28px; height: 21px; object-fit: cover; border-radius: 2px; border: 0.5px solid var(--border); flex-shrink: 0; }
+  .flag-img-lg { width: 38px; height: 28px; object-fit: cover; border-radius: 3px; border: 0.5px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🏆 Bolão Copa do Mundo 2026</h1>
+    <p>EUA · Canadá · México &nbsp;·&nbsp; 11 jun a 19 jul &nbsp;·&nbsp; Grupos oficiais FIFA</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="goTab('grupos')">Grupos</button>
+    <button class="tab" onclick="goTab('palpites')">Palpites</button>
+    <button class="tab" onclick="goTab('jogadores')">Participantes</button>
+    <button class="tab" onclick="goTab('ranking')">Ranking</button>
+  </div>
+
+  <div id="tab-grupos" class="page active">
+    <div class="groups-grid" id="groupsGrid"></div>
+    <p class="notice">⭐ Campeão mundial &nbsp;·&nbsp; 🔵 País-sede &nbsp;·&nbsp; Fonte: FIFA</p>
+  </div>
+
+  <div id="tab-palpites" class="page">
+    <div class="champion-row">
+      <label>Campeão do torneio</label>
+      <p>Qual seleção vai ganhar a Copa? (vale 5 pts bônus)</p>
+      <input class="champion-input" id="champInput" placeholder="Ex: Brasil"/>
+    </div>
+    <h3>Palpites — fase de grupos</h3>
+    <div class="scoring-box">
+      <strong>Pontuação:</strong> Placar exato → <strong>3 pts</strong> &nbsp;|&nbsp; Vencedor certo → <strong>1 pt</strong> &nbsp;|&nbsp; Campeão certo → <strong>5 pts bônus</strong>
+    </div>
+    <div class="filter-wrap" id="groupFilter"></div>
+    <div class="matches-grid" id="matchesGrid"></div>
+    <button class="save-btn" onclick="savePalpites()">💾 Salvar palpites</button>
+  </div>
+
+  <div id="tab-jogadores" class="page">
+    <h3>Participantes</h3>
+    <div class="add-row">
+      <input id="playerInput" placeholder="Nome do participante" onkeydown="if(event.key==='Enter')addPlayer()"/>
+      <button class="add-btn" onclick="addPlayer()">+ Adicionar</button>
+    </div>
+    <div class="players-grid" id="playersGrid"></div>
+  </div>
+
+  <div id="tab-ranking" class="page">
+    <h3>Classificação geral</h3>
+    <div class="rank-table">
+      <div class="rank-head"><span style="width:32px">#</span><span style="flex:1">Participante</span><span>Pontos</span></div>
+      <div id="rankingList"></div>
+    </div>
+    <p class="notice" style="margin-top:10px">Pontuação calculada conforme palpites salvos vs. resultados reais</p>
+  </div>
+</div>
+
+<script>
+const FLAG = code => `https://flagcdn.com/w40/${code}.png`;
+
+const GROUPS = [
+  {id:'A', teams:[{c:'mx',n:'México',host:1},{c:'za',n:'África do Sul'},{c:'kr',n:'Coreia do Sul'},{c:'cz',n:'Rep. Tcheca'}]},
+  {id:'B', teams:[{c:'ca',n:'Canadá',host:1},{c:'ba',n:'Bósnia'},{c:'qa',n:'Qatar'},{c:'ch',n:'Suíça'}]},
+  {id:'C', teams:[{c:'br',n:'Brasil',champ:1},{c:'ma',n:'Marrocos'},{c:'ht',n:'Haiti'},{c:'gb-sct',n:'Escócia'}]},
+  {id:'D', teams:[{c:'us',n:'EUA',host:1},{c:'py',n:'Paraguai'},{c:'au',n:'Austrália'},{c:'tr',n:'Turquia'}]},
+  {id:'E', teams:[{c:'de',n:'Alemanha',champ:1},{c:'cw',n:'Curaçao'},{c:'ci',n:'Costa do Marfim'},{c:'ec',n:'Equador'}]},
+  {id:'F', teams:[{c:'nl',n:'Holanda'},{c:'jp',n:'Japão'},{c:'se',n:'Suécia'},{c:'tn',n:'Tunísia'}]},
+  {id:'G', teams:[{c:'be',n:'Bélgica'},{c:'eg',n:'Egito'},{c:'ir',n:'Irã'},{c:'nz',n:'N. Zelândia'}]},
+  {id:'H', teams:[{c:'es',n:'Espanha',champ:1},{c:'cv',n:'Cabo Verde'},{c:'sa',n:'Arábia Saudita'},{c:'uy',n:'Uruguai',champ:1}]},
+  {id:'I', teams:[{c:'fr',n:'França',champ:1},{c:'sn',n:'Senegal'},{c:'iq',n:'Iraque'},{c:'no',n:'Noruega'}]},
+  {id:'J', teams:[{c:'ar',n:'Argentina',champ:1},{c:'dz',n:'Argélia'},{c:'at',n:'Áustria'},{c:'jo',n:'Jordânia'}]},
+  {id:'K', teams:[{c:'pt',n:'Portugal'},{c:'cd',n:'RD Congo'},{c:'uz',n:'Uzbequistão'},{c:'co',n:'Colômbia'}]},
+  {id:'L', teams:[{c:'gb-eng',n:'Inglaterra',champ:1},{c:'hr',n:'Croácia'},{c:'gh',n:'Gana'},{c:'pa',n:'Panamá'}]},
+];
+
+const MATCHES = [];
+GROUPS.forEach(g => [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].forEach(([a,b]) =>
+  MATCHES.push({group:g.id, home:g.teams[a], away:g.teams[b]})));
+
+let players = [], palpites = {}, activeGroup = 'all', champPalpite = '';
+try { players = JSON.parse(localStorage.getItem('b26_pl') || '[]'); } catch(e){}
+try { palpites = JSON.parse(localStorage.getItem('b26_pa') || '{}'); } catch(e){}
+try { champPalpite = localStorage.getItem('b26_ch') || ''; } catch(e){}
+
+function goTab(id) {
+  document.querySelectorAll('.tab').forEach((t,i) =>
+    t.classList.toggle('active', ['grupos','palpites','jogadores','ranking'][i] === id));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if (id === 'ranking') renderRanking();
+}
+
+function flagImg(code, cls='flag-img') {
+  return `<img src="${FLAG(code)}" class="${cls}" alt="" onerror="this.style.display='none'"/>`;
+}
+
+function renderGroups() {
+  document.getElementById('groupsGrid').innerHTML = GROUPS.map(g => `
+    <div class="group-card">
+      <div class="group-label">Grupo ${g.id}</div>
+      ${g.teams.map(t => `
+        <div class="team-row">
+          ${flagImg(t.c)}
+          <span style="font-size:13px">${t.n}</span>
+          ${t.champ ? '<span style="margin-left:auto;font-size:12px">⭐</span>' : t.host ? '<span style="margin-left:auto;font-size:12px">🔵</span>' : ''}
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+function renderFilter() {
+  document.getElementById('groupFilter').innerHTML =
+    `<button class="f-btn ${activeGroup==='all'?'active':''}" onclick="fg('all')">Todos</button>` +
+    GROUPS.map(g => `<button class="f-btn ${activeGroup===g.id?'active':''}" onclick="fg('${g.id}')">Grp ${g.id}</button>`).join('');
+}
+function fg(id) { activeGroup = id; renderFilter(); renderMatches(); }
+
+function change(idx, side, d) {
+  if (!palpites[idx]) palpites[idx] = {h:null, a:null};
+  const cur = palpites[idx][side];
+  palpites[idx][side] = Math.max(0, Math.min(20, (cur === null ? 0 : cur) + d));
+  updateCard(idx);
+}
+
+function updateCard(idx) {
+  const p = palpites[idx] || {h:null, a:null};
+  const hEl = document.getElementById('sn_h_'+idx);
+  const aEl = document.getElementById('sn_a_'+idx);
+  if (hEl) { hEl.textContent = p.h === null ? '–' : p.h; hEl.className = 's-num' + (p.h !== null ? ' filled' : ''); }
+  if (aEl) { aEl.textContent = p.a === null ? '–' : p.a; aEl.className = 's-num' + (p.a !== null ? ' filled' : ''); }
+}
+
+function renderMatches() {
+  const list = activeGroup === 'all' ? MATCHES : MATCHES.filter(m => m.group === activeGroup);
+  document.getElementById('matchesGrid').innerHTML = list.map(m => {
+    const idx = MATCHES.indexOf(m);
+    const p = palpites[idx] || {h:null, a:null};
+    return `<div class="match-card">
+      <div class="match-grp">Grupo ${m.group}</div>
+      <div class="match-row">
+        <div class="team-col left">
+          ${flagImg(m.home.c, 'flag-img-lg')}
+          <div class="t-name">${m.home.n}</div>
+        </div>
+        <div class="ctrl-col">
+          <button class="s-btn" onclick="change(${idx},'h',1)">+</button>
+          <div class="s-num${p.h!==null?' filled':''}" id="sn_h_${idx}">${p.h===null?'–':p.h}</div>
+          <button class="s-btn" onclick="change(${idx},'h',-1)">−</button>
+        </div>
+        <div class="sep-x">×</div>
+        <div class="ctrl-col">
+          <button class="s-btn" onclick="change(${idx},'a',1)">+</button>
+          <div class="s-num${p.a!==null?' filled':''}" id="sn_a_${idx}">${p.a===null?'–':p.a}</div>
+          <button class="s-btn" onclick="change(${idx},'a',-1)">−</button>
+        </div>
+        <div class="team-col right">
+          ${flagImg(m.away.c, 'flag-img-lg')}
+          <div class="t-name">${m.away.n}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function savePalpites() {
+  champPalpite = document.getElementById('champInput').value;
+  try {
+    localStorage.setItem('b26_pa', JSON.stringify(palpites));
+    localStorage.setItem('b26_ch', champPalpite);
+  } catch(e) {}
+  const btn = document.querySelector('.save-btn');
+  btn.textContent = '✅ Salvo!';
+  setTimeout(() => btn.textContent = '💾 Salvar palpites', 2000);
+}
+
+function addPlayer() {
+  const inp = document.getElementById('playerInput');
+  const name = inp.value.trim();
+  if (!name || players.find(p => p.name.toLowerCase() === name.toLowerCase())) return;
+  players.push({name, pts:0});
+  inp.value = '';
+  try { localStorage.setItem('b26_pl', JSON.stringify(players)); } catch(e) {}
+  renderPlayers();
+}
+
+function removePlayer(i) {
+  players.splice(i, 1);
+  try { localStorage.setItem('b26_pl', JSON.stringify(players)); } catch(e) {}
+  renderPlayers();
+}
+
+const ACOLS = [
+  ['#e6f1fb','#0c447c'], ['#eaf3de','#27500a'], ['#faeeda','#633806'], ['#fcebeb','#791f1f']
+];
+function initials(n) { return n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+
+function renderPlayers() {
+  const grid = document.getElementById('playersGrid');
+  if (!players.length) {
+    grid.innerHTML = '<p style="font-size:13px;color:var(--text2)">Adicione os participantes acima!</p>';
+    return;
+  }
+  grid.innerHTML = players.map((p,i) => {
+    const [bg,c] = ACOLS[i%4];
+    return `<div class="p-card">
+      <div class="avatar" style="background:${bg};color:${c}">${initials(p.name)}</div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:500">${p.name}</div>
+        <div class="pts-badge">${p.pts} pts</div>
+      </div>
+      <button class="rm-btn" onclick="removePlayer(${i})" title="Remover">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function renderRanking() {
+  const sorted = [...players].sort((a,b) => b.pts - a.pts);
+  const medals = ['🥇','🥈','🥉'];
+  document.getElementById('rankingList').innerHTML = sorted.length === 0
+    ? '<div class="rank-row" style="color:var(--text2)">Adicione participantes na aba "Participantes"</div>'
+    : sorted.map((p,i) => `<div class="rank-row">
+        <span style="width:32px;font-size:15px">${medals[i] || i+1}</span>
+        <span style="flex:1">${p.name}</span>
+        <span style="font-weight:600">${p.pts} pts</span>
+      </div>`).join('');
+}
+
+renderGroups();
+renderFilter();
+renderMatches();
+renderPlayers();
+document.getElementById('champInput').value = champPalpite;
+</script>
+</body>
+</html>
